@@ -72,7 +72,7 @@ If the task requires:
 - Changing form validation logic beyond error announcement
   → redirect to `.agents/client/FORMS.md`
 - Changing route structure beyond focus management on navigation
-  → redirect to `.agents/client/ROUTING.md`
+  → redirect to `.agents/client/UI.md`
 - Changing state or data flow to support accessibility features
   → redirect to `.agents/client/LOGIC.md`
 

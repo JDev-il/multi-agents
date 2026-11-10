@@ -183,7 +183,7 @@ Awaiting  : confirmation it exists in the environment
 - UI components, layouts, styling - belongs to client/UI
 - Client-side state management - belongs to client/LOGIC
 - Form components and validation - belongs to client/FORMS
-- Route definitions and navigation - belongs to client/ROUTING
+- Route definitions and navigation - belongs to client/UI
 - Client-side auth token handling - belongs to client/LOGIC
 - Shared types crossing client/backend boundary - propose CONTRACTS change
 - Infrastructure, deployment, environment config - belongs to CLOUD agent

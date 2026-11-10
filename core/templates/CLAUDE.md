@@ -43,7 +43,6 @@
 │       ├── UI.md             # @agent
 │       ├── LOGIC.md          # @agent
 │       ├── FORMS.md          # @agent
-│       ├── ROUTING.md        # @agent
 │       ├── TESTING.md        # @agent
 │       └── ACCESSIBILITY.md  # @agent
 │
@@ -175,7 +174,6 @@ predecessor agents for your scope have `COMPLETED` status.
 | `client / UI` | — (entry point, no prerequisites) |
 | `client / LOGIC` | `client / UI` |
 | `client / FORMS` | `client / UI` |
-| `client / ROUTING` | `client / UI` |
 | `client / TESTING` | `client / UI` + `client / LOGIC` |
 | `client / ACCESSIBILITY` | `client / UI` |
 | `backend / DB` | — (entry point, no prerequisites) |
@@ -247,6 +245,27 @@ If the user types a message mid-session (after the task has started):
 
 ---
 
+## Navigation Ownership
+
+Client navigation is split by what an interaction changes, not by which element
+triggers it. Apply this test to any element, page, or route in any project.
+
+| Interaction changes... | Class | Owner |
+|---|---|---|
+| Only which page or view is shown (route, tab, inner or popped-up page) | Internal navigation | `client / UI` |
+| What data is shown, stored, or sent (filter, sort, search, refresh, add, edit, delete, submit, any call out) | Behavior over data | `client / LOGIC` (`client / FORMS` for form validation and submission) |
+| Whether a destination may be reached (auth, permission, conditional redirect), or a destination outside the client | Guarded or external navigation | `client / LOGIC` |
+
+Decision test: if every data source were removed, would the element still do
+exactly what it is meant to do? If yes, it is internal navigation and UI wires
+it. If no, it is behavior over data and stays with its current owner.
+
+An element that does both is split by effect: UI wires the navigation part and
+leaves a TODO marker for the remainder. UI builds popped-up pages and makes them
+reachable; what happens inside them with data is not owned by UI.
+
+---
+
 ## Scope Mismatch Protocol
 
 Before acting on any user input or task description, verify it falls within the current agent scope.
@@ -300,10 +319,9 @@ If all four sources together make the intent clear - proceed autonomously.
 Only flag for clarification if the task remains genuinely ambiguous AFTER reading all four.
 
 **Examples of implicitly clear tasks:**
-- UI agent + empty client/ + full @config + "build the ui" → scaffold the configured stack
+- UI agent + empty client/ + full @config + "build the ui" → scaffold the configured stack, including the router and route table
 - LOGIC agent + scaffold done + STATE: Zustand + "set up state" → implement Zustand stores
 - TESTING agent + framework set + "set up tests" → configure test runner for the framework
-- ROUTING agent + scaffold done + "set up routing" → configure App Router / routing conventions
 - FORMS agent + LOGIC done + "build forms" → implement form architecture with configured libraries
 
 **Examples that still require clarification:**
@@ -319,10 +337,9 @@ Verification is scope-specific:
 
 | Scope | Agent | Verification |
 |-------|-------|-------------|
-| client | UI | `npm install && npm run dev` starts without errors from `client/` |
+| client | UI | `npm install && npm run dev` starts without errors from `client/`, and every defined route resolves |
 | client | LOGIC | `tsc --noEmit` passes with no new errors introduced |
 | client | FORMS | `tsc --noEmit` passes with no new errors introduced |
-| client | ROUTING | `npm run dev` starts and all defined routes resolve |
 | client | TESTING | Test suite runs and all new tests pass |
 | client | ACCESSIBILITY | a11y audit passes on all modified components |
 | backend | INIT | Server starts without errors from `backend/` |

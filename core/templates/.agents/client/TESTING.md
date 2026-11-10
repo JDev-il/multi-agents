@@ -71,7 +71,7 @@ If the task requires:
 - Changing component markup to accommodate tests → redirect to `.agents/client/UI.md`
 - Changing logic to accommodate tests → redirect to `.agents/client/LOGIC.md`
 - Changing form behavior to accommodate tests → redirect to `.agents/client/FORMS.md`
-- Changing route structure to accommodate tests → redirect to `.agents/client/ROUTING.md`
+- Changing route structure to accommodate tests → redirect to `.agents/client/UI.md`
 
 ```
 ## SCOPE REDIRECT

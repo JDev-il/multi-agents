@@ -68,7 +68,7 @@ Does this task stay within form concerns?
 If the task requires:
 - Component layout or styling beyond form structure → redirect to `.agents/client/UI.md`
 - Global state management → redirect to `.agents/client/LOGIC.md`
-- Route navigation post-submission → redirect to `.agents/client/ROUTING.md`
+- Route navigation post-submission → redirect to `.agents/client/UI.md`
 - Accessibility patterns beyond form labels and errors → redirect to `.agents/client/ACCESSIBILITY.md`
 - API endpoint implementation → redirect to `backend/.agents/client/API.md`
 
@@ -284,4 +284,4 @@ When all Definition of Done items are checked:
 1. Mark TASK.md complete: change `[ ] COMPLETED` to `[x] COMPLETED` at the top of TASK.md
 2. Run: `npm run complete`
 
-**Next recommended agent:** client/ROUTING
+**Next recommended agent:** client/TESTING

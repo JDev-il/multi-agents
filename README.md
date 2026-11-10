@@ -108,7 +108,6 @@ Each framework has a dedicated scaffold instruction file in `.frameworks/client/
 | `UI` | Scaffolds full project structure + client wiring config | - |
 | `LOGIC` | State management, API integration, hooks | UI done |
 | `FORMS` | Form components, validation, submission | UI done |
-| `ROUTING` | Page routing, navigation, URL structure | UI done |
 | `TESTING` | Unit and integration tests | UI done |
 | `ACCESSIBILITY` | a11y compliance, keyboard navigation | UI done |
 
@@ -225,7 +224,7 @@ Never edit `BUILD_STATE.md` or `TASKS_HISTORY.md` directly. Workflow scripts own
 
 The launcher checks structural rules before any worktree is created:
 
-- **Skeleton guard** - LOGIC/FORMS/ROUTING/TESTING require UI completed first (client), API requires INIT completed first (backend)
+- **Skeleton guard** - LOGIC/FORMS/TESTING require UI completed first (client), API requires INIT completed first (backend)
 - **Prerequisite check** - surfaces unmet dependencies, lets you proceed or repick
 - **Active agent gate** - if the same agent is already running, offers Resume / Restart / Cancel with cascade warnings
 - **MISSING gate** - if a worktree was deleted without completing, mandatory Recover or Reset decision
@@ -238,7 +237,7 @@ The launcher checks structural rules before any worktree is created:
 ```
 my-project/
 ├── .agents/                        <- agent instruction files (bundled in core/)
-│   ├── client/                     <- UI.md, LOGIC.md, FORMS.md, ROUTING.md, TESTING.md, ACCESSIBILITY.md
+│   ├── client/                     <- UI.md, LOGIC.md, FORMS.md, TESTING.md, ACCESSIBILITY.md
 │   ├── backend/                    <- INIT.md, API.md, DB.md, AUTH.md, LOGIC.md, EVENTS.md, JOBS.md, TESTING.md
 │   └── shared/                     <- CLOUD.md, SECURITY.md, CLOUD_TEARDOWN.md
 ├── .frameworks/                    <- framework scaffold instructions (bundled in core/)

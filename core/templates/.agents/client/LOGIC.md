@@ -79,8 +79,8 @@ Does this task stay within client logic concerns?
 If the task requires:
 - Component markup or styling → redirect to `.agents/client/UI.md`
 - Form validation schema or submission logic → redirect to `.agents/client/FORMS.md`
-- Route definitions → redirect to `.agents/client/ROUTING.md`
-- Guard implementation is owned here - ROUTING.md wires the guard, LOGIC.md implements it
+- Route definitions, route table, or internal navigation → redirect to `.agents/client/UI.md`
+- Route guard implementation and wiring are owned here - UI.md leaves a TODO marker on routes that need protection, LOGIC.md implements the guard and attaches it
 - Accessibility patterns → redirect to `.agents/client/ACCESSIBILITY.md`
 - Backend service or business rule → redirect to `backend/.agents/client/LOGIC.md`
 
@@ -100,7 +100,7 @@ Does this task depend on something that doesn't exist yet?
 - Shared types from `CONTRACTS.md` not yet present
 - State slices or stores that haven't been initialized
 - Framework-idiomatic service or composable layer not yet set up
-- Guard implementation requested by `ROUTING.md` not yet built here
+- Route guard requested by a UI.md TODO marker on a route, not yet built here
 
 If yes:
 ```
@@ -172,10 +172,12 @@ Proceeding with subtask 1. Confirm to continue after each step.
 
 These apply to every client logic task regardless of framework.
 
-- **Route guard implementation** - authentication checks, permission
-  evaluations, and redirect conditions that protect routes are implemented
-  here. `ROUTING.md` wires the guard to the route. This agent implements
-  what the guard actually checks and does.
+- **Guarded and external navigation** - authentication checks, permission
+  evaluations, and redirect conditions that gate a destination, and any
+  navigation that leaves the client, are implemented and wired here (see the
+  Navigation Ownership section in the root CLAUDE.md). UI.md owns the route
+  table and leaves a TODO marker on routes that need protection; this agent
+  implements what the guard checks and attaches it to the route.
 
 - **Centralize API communication** - all backend calls go through the
   framework-idiomatic service or client layer derived from `{{FRAMEWORK}}`.

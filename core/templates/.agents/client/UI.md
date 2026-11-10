@@ -24,9 +24,16 @@ Build, modify, and maintain all UI components, layouts, and visual patterns
 for the client project. This agent owns everything the user sees and interacts
 with - component structure, visual hierarchy, styling, and UX consistency.
 
-This agent does not own state management, routing logic, form validation,
-API communication, or accessibility compliance. Those concerns belong to
-their respective agents.
+This agent also owns internal navigation, as defined in the Navigation Ownership
+section of the root CLAUDE.md: anything whose only effect is changing which page
+or view is shown (router setup, route table, links, tabs, inner or popped-up
+pages, and how they are opened and closed). Every delivered page must be
+reachable through the app itself and render with all its elements intact.
+Anything that reads, changes, or sends data stays with its current owner.
+
+This agent does not own state management, route guards or any navigation that
+leaves the client, form validation, API communication, or accessibility
+compliance. Those concerns belong to their respective agents.
 
 ---
 
@@ -68,7 +75,7 @@ Does this task stay within UI concerns?
 If the task requires:
 - State management or data fetching → redirect to `.agents/client/LOGIC.md`
 - Form validation logic → redirect to `.agents/client/FORMS.md`
-- Route definitions or navigation → redirect to `.agents/client/ROUTING.md`
+- Route guards, auth gating, or navigation that leaves the client → redirect to `.agents/client/LOGIC.md`
 - Accessibility compliance → redirect to `.agents/client/ACCESSIBILITY.md`
 - API contracts or response types → redirect to `.agents/client/API.md` (backend)
 
@@ -266,6 +273,7 @@ The agent stops and surfaces output in these situations:
 A UI task is complete when:
 
 - [ ] All planned components exist and render correctly
+- [ ] Every delivered page and inner or popped-up page is reachable through the app itself, and each route renders its page with all elements intact
 - [ ] No business logic, API calls, or state management inside components
 - [ ] All values derive from design tokens or `{{STYLING}}` config - nothing hardcoded
 - [ ] Shared types consumed from `CONTRACTS.md` - none redeclared locally
