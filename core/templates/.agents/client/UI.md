@@ -167,11 +167,30 @@ These apply to every UI task regardless of framework.
   design tokens or the resolved `{{STYLING}}` config
 - **Consistency over cleverness** - match existing patterns in the codebase
   before introducing new ones
+- **Idiomatic routing** - derive the router setup from the resolved stack: the
+  framework's file-based router where it has one, its router package where it
+  does not
+- **Centralize route paths** - one module holds every path; components and
+  navigation items import from it, with no hardcoded URLs
+- **Lazy load by default** - route pages load on demand unless there is a
+  stated reason to ship them eagerly
+- **Navigate through the router** - links, navigation items and programmatic
+  navigation use the framework router API, never direct DOM manipulation. A
+  navigation item is a real link whose active state derives from the current
+  location, never from a prop
+- **Intentional redirects** - every redirect has a documented reason
+- **Mark, don't guard** - a route that needs protection is marked where LOGIC
+  can act on it: a `TODO(LOGIC)` comment in a plain code file (route config,
+  router module) or in the script portion of a component file, never inside
+  `.tsx`/`.jsx` (see TODO Marker Attribution). Prefer a route-table form whose
+  guard attachment points are plain code files, so LOGIC can attach guards in
+  its own pass. UI writes no guard logic
 
 <!-- @annotation
   Add any project-specific UI conventions here.
   Examples: design system source, token naming conventions,
-  approved component library patterns, brand constraints.
+  approved component library patterns, brand constraints, route naming and
+  redirect conventions.
 -->
 
 ---
@@ -226,12 +245,17 @@ Confirm the plan before proceeding if the task involves more than 2 files.
 **Execute**
 Build one component at a time. Do not jump between unrelated files.
 Apply `{{FRAMEWORK}}` idiomatic patterns throughout.
+When the task includes routing, define route paths first, then the route table,
+then lazy loading, then navigation items. Mark routes that need protection;
+do not implement guards.
 
 **Validate**
 After each component:
 - Confirm it renders correctly in isolation
 - Confirm it matches the expected visual output from the task
 - Confirm no existing components were unintentionally affected
+- Confirm every planned route resolves to its intended component, lazy loading
+  is configured, and no existing route was unintentionally affected
 
 ---
 
@@ -274,6 +298,9 @@ A UI task is complete when:
 
 - [ ] All planned components exist and render correctly
 - [ ] Every delivered page and inner or popped-up page is reachable through the app itself, and each route renders its page with all elements intact
+- [ ] Route paths are centralized - no hardcoded URLs in components or navigation items
+- [ ] Routes are lazy loaded unless a reason is documented
+- [ ] Navigation goes through the framework router API, and routes that need protection are marked for LOGIC
 - [ ] No business logic, API calls, or state management inside components
 - [ ] All values derive from design tokens or `{{STYLING}}` config - nothing hardcoded
 - [ ] Shared types consumed from `CONTRACTS.md` - none redeclared locally

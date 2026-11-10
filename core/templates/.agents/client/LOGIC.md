@@ -176,8 +176,12 @@ These apply to every client logic task regardless of framework.
   evaluations, and redirect conditions that gate a destination, and any
   navigation that leaves the client, are implemented and wired here (see the
   Navigation Ownership section in the root CLAUDE.md). UI.md owns the route
-  table and leaves a TODO marker on routes that need protection; this agent
-  implements what the guard checks and attaches it to the route.
+  table and leaves a `TODO(LOGIC)` marker on routes that need protection; this
+  agent implements what the guard checks and attaches it through the
+  framework's attachment point (route config, middleware, guard module, or the
+  script portion of a component file). If the attachment point sits inside a
+  `.tsx`/`.jsx` file, deliver the guard unit and stop - UI wires it (see Safety
+  Rules).
 
 - **Centralize API communication** - all backend calls go through the
   framework-idiomatic service or client layer derived from `{{FRAMEWORK}}`.
@@ -264,12 +268,16 @@ Confirm the plan before proceeding if the task involves more than 2 files.
 **Execute**
 Build one logic unit at a time. Do not jump between unrelated concerns.
 Apply `{{FRAMEWORK}}` and `{{STATE}}` idiomatic patterns throughout.
+For guards, implement each one after UI has delivered the route table, then
+attach it without changing route definitions beyond the attachment.
 
 **Validate**
 After each unit:
 - Confirm it produces the correct output for the expected input
 - Confirm consuming components or pages are unaffected if not part of the task
 - Confirm all API response types resolve from `CONTRACTS.md`
+- Confirm each guard enforces its condition (try the guarded route both
+  authorized and unauthorized) and that unmarked routes are unaffected
 
 ---
 
@@ -317,6 +325,8 @@ A client logic task is complete when:
 - [ ] No business logic inside components
 - [ ] State and data fetching concerns are properly separated
 - [ ] Environment-specific values derive from config - nothing hardcoded
+- [ ] Every route marked for protection has its guard implemented and attached, or delivered for UI to wire where attachment would touch `.tsx`/`.jsx`
+- [ ] Guard logic lives in LOGIC territory, not inside route definitions
 - [ ] Code follows `{{FRAMEWORK}}` and `{{STATE}}` idiomatic patterns
 - [ ] Pre-flight checks all passed and documented if any flags were raised
 
