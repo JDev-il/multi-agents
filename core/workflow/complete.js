@@ -705,7 +705,7 @@ const main = async () => {
 
   // ── Derive next step from tracking ──────────────────────────────────────────
   const AGENT_ORDER = {
-    client:  ['UI', 'LOGIC', 'FORMS', 'ROUTING', 'TESTING', 'ACCESSIBILITY'],
+    client:  ['UI', 'LOGIC', 'FORMS', 'TESTING', 'ACCESSIBILITY'],
     backend: ['INIT', 'API', 'LOGIC', 'AUTH', 'DB', 'TESTING', 'EVENTS', 'JOBS'],
     shared:  ['SECURITY'],
   };

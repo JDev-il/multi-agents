@@ -60,7 +60,6 @@ const generateTrackingStructure = (config) => {
       UI:            emptySlot(),
       LOGIC:         emptySlot(),
       FORMS:         emptySlot(),
-      ROUTING:       emptySlot(),
       TESTING:       emptySlot(),
       ACCESSIBILITY: emptySlot(),
     },

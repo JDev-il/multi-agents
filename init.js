@@ -220,7 +220,7 @@ const main = async () => {
     const tracking = fs.existsSync(trackingPath) ? JSON.parse(fs.readFileSync(trackingPath, 'utf8')) : {};
 
     const DEPENDENCIES = {
-      client:  { UI: ['LOGIC', 'FORMS', 'ROUTING', 'TESTING', 'ACCESSIBILITY'] },
+      client:  { UI: ['LOGIC', 'FORMS', 'TESTING', 'ACCESSIBILITY'] },
       backend: { DB: ['API', 'AUTH', 'LOGIC', 'EVENTS', 'JOBS', 'TESTING'] },
       shared:  {},
     };
@@ -721,7 +721,6 @@ Backend : ${backendStack}
 - [ ] UI - components and layout
 - [ ] LOGIC - state management and API client
 - [ ] FORMS - form architecture
-- [ ] ROUTING - route definitions
 - [ ] TESTING - test suite
 - [ ] ACCESSIBILITY - a11y compliance
 
@@ -749,7 +748,6 @@ ${backendType === 'integrated'
 Before starting any task, verify:
 - Client LOGIC requires: Client scaffold done
 - Client FORMS requires: Client scaffold done
-- Client ROUTING requires: Client scaffold done
 - API calls in client require: Backend API endpoints done OR mocked
 - Backend API requires: DB schema done (if using DB)
 - Backend AUTH requires: DB User entity done

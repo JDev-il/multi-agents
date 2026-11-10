@@ -55,13 +55,13 @@ const ENTRY_CWD = process.cwd();
 const INIT_AGENTS = { client: ['UI'], backend: ['INIT'] };
 
 const AGENTS = {
-  client:  ['UI', 'LOGIC', 'FORMS', 'ROUTING', 'TESTING', 'ACCESSIBILITY'],
+  client:  ['UI', 'LOGIC', 'FORMS', 'TESTING', 'ACCESSIBILITY'],
   backend: ['INIT', 'API', 'LOGIC', 'AUTH', 'DB', 'TESTING', 'EVENTS', 'JOBS'],
   shared:  ['SECURITY'],
 };
 
 const DEPENDENCIES = {
-  client:  { UI: ['LOGIC', 'FORMS', 'ROUTING', 'TESTING', 'ACCESSIBILITY'] },
+  client:  { UI: ['LOGIC', 'FORMS', 'TESTING', 'ACCESSIBILITY'] },
   backend: { INIT: ['API', 'LOGIC', 'AUTH', 'DB', 'EVENTS', 'JOBS', 'TESTING'] },
   shared:  {},
 };

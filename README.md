@@ -105,8 +105,8 @@ Each framework has a dedicated scaffold instruction file in `.frameworks/client/
 
 | Agent | Default task | Requires |
 |-------|-------------|---------|
-| `UI` | Scaffolds full project structure + client wiring config | - |
-| `LOGIC` | State management, API integration, hooks | UI done |
+| `UI` | Scaffolds full project structure + client wiring config + internal navigation | - |
+| `LOGIC` | State management, API integration, hooks, route guards | UI done |
 | `FORMS` | Form components, validation, submission | UI done |
 | `TESTING` | Unit and integration tests | UI done |
 | `ACCESSIBILITY` | a11y compliance, keyboard navigation | UI done |
