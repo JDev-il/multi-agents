@@ -337,7 +337,7 @@ Verification is scope-specific:
 
 | Scope | Agent | Verification |
 |-------|-------|-------------|
-| client | UI | `npm install && npm run dev` starts without errors from `client/`, and every defined route resolves |
+| client | UI | `npm install && npm run dev` starts without errors from `client/`, every defined route resolves, and every delivered page is reachable by following the app's own navigation from the entry page |
 | client | LOGIC | `tsc --noEmit` passes with no new errors introduced |
 | client | FORMS | `tsc --noEmit` passes with no new errors introduced |
 | client | TESTING | Test suite runs and all new tests pass |
