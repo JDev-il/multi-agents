@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.10
+- fix: UI verification could pass for an app with no working navigation. The check "every defined route resolves" holds vacuously when zero routes are defined, so a generated app with no router and a prop-driven sidebar passed. UI now owns internal navigation (router setup, route table, nav items, pages), and its verification requires every delivered page to be reachable by following the app's own navigation from the entry page.
+- chore: retired the client ROUTING agent. Guard implementation and navigation that leaves the client now belong to LOGIC, and UI marks guard points with `TODO(LOGIC)` in plain code files only. ROUTING is removed from the roster, agent menu, project status, BUILD_STATE.md and tracking. Existing projects keep their generated templates and are not migrated; a leftover ROUTING tracking slot has no effect.
+- chore: added a Routing section to the Vite + React and Nuxt framework files (react-router data mode with a plain `.ts` route table; Nuxt `pages/` with `<NuxtPage />`).
+
 ## 1.2.9
 - fix: require a directory boundary in the matchesGlob /** branch. Before this, client/** also matched sibling paths such as clientele/secret.ts and backend-old/x.ts, so out-of-scope files could pass scope validation. findInScope had the same defect in the opposite direction. The defect shipped with the scope gate in v1.0.54. It could only affect completions where validation actually ran: v1.0.54 to v1.0.60, and v1.2.7 to v1.2.8. From v1.0.61 to v1.2.6 launches wrote no scope.json, so validation was skipped (see 1.2.7). Backend INIT worktrees were never validated before v1.2.7.
 - test: unit tests for matchesGlob, findViolations, resolveScope, findInScope and the preflight assess decision paths.
