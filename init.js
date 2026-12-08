@@ -653,6 +653,7 @@ const main = async () => {
       client:  false,
       backend: false,
     },
+    blockOrder,
     workflowManifest: workflowManifest || { packageVersion: null, files: {} },
   };
 

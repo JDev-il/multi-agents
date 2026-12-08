@@ -873,15 +873,21 @@ const main = async () => {
 
     const clientCompleted = buildEntries.filter(e => e.scope === 'client' && e.status === 'COMPLETED');
     const clientLogicDone = clientCompleted.some(e => e.agent === 'LOGIC');
+    // Backend-first or backend-only (order stored at init): client checks do not apply.
+    // No stored order (older projects): client-first behavior, unchanged.
+    const cfgBlockOrder    = Array.isArray(config.blockOrder) ? config.blockOrder : null;
+    const skipClientChecks = cfgBlockOrder !== null && (cfgBlockOrder[0] === 'backend' || !cfgBlockOrder.includes('client'));
     const missing = [];
 
-    if (clientCompleted.length === 0) {
+    if (skipClientChecks) {
+      // client checks skipped
+    } else if (clientCompleted.length === 0) {
       missing.push({ item: 'Client scope', detail: 'no completed client work found - backend has nothing to integrate against' });
     } else if (!clientLogicDone) {
       missing.push({ item: 'Client LOGIC', detail: 'client logic layer not completed - backend integration contracts may not be defined yet' });
     }
     if (!contracts.hasContent) {
-      missing.push({ item: 'CONTRACTS.md', detail: 'no shared types / DTOs defined' });
+      if (!skipClientChecks) missing.push({ item: 'CONTRACTS.md', detail: 'no shared types / DTOs defined' });
     }
 
     if (missing.length > 0) {
