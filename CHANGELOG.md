@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.12
+- docs: the agent prerequisite tables in the README and in the generated `CLAUDE.md` did not match what the launcher enforces (`AGENT_PREREQUISITES`). README: backend LOGIC, AUTH and JOBS named API instead of their real prerequisites, backend TESTING omitted INIT and LOGIC, backend EVENTS omitted INIT, and client TESTING omitted LOGIC. Template `CLAUDE.md`: DB was listed as an entry point, and LOGIC, AUTH and JOBS omitted INIT. No workflow code changed.
+- docs: README Guard System. The skeleton guard and CLOUD gate descriptions and the CLOUD roster row now state the rules the launcher applies.
+- docs: README Architecture tree. Backend agent files are listed in roster order, the laravel and rails framework guides are listed, and `.workflow/` lists every script that is copied.
+- note: the corrected `CLAUDE.md` table reaches new projects only. Existing projects keep their generated `CLAUDE.md` and are not migrated; the updater copies workflow scripts only.
+
 ## 1.2.11
 - fix: the Backend scope prerequisites prompt assumed the client had been built first. In a project set up backend first, it still listed "Client scope" and "CONTRACTS.md" as unmet, even though in that order the client is built later. init now stores `blockOrder` in `.scaffold/.config.json`. When the stored order starts with backend or has no client block, the gate skips the client checks. Projects scaffolded before this version have no `blockOrder` and keep the previous client-first behavior.
 - fix: the backend agent order is now by prerequisites (INIT, API, DB, LOGIC, AUTH, TESTING, EVENTS, JOBS) in the agent menu, restart and the next-agent hint printed by `npm run complete`, so the hint matches the menu.

@@ -176,14 +176,14 @@ predecessor agents for your scope have `COMPLETED` status.
 | `client / FORMS` | `client / UI` |
 | `client / TESTING` | `client / UI` + `client / LOGIC` |
 | `client / ACCESSIBILITY` | `client / UI` |
-| `backend / DB` | — (entry point, no prerequisites) |
 | `backend / INIT` | — (entry point, no prerequisites) |
 | `backend / API` | `backend / INIT` |
-| `backend / LOGIC` | `backend / DB` |
-| `backend / AUTH` | `backend / LOGIC` |
-| `backend / EVENTS` | `backend / INIT` + `backend / API` |
-| `backend / JOBS` | `backend / DB` |
+| `backend / DB` | `backend / INIT` |
+| `backend / LOGIC` | `backend / INIT` + `backend / DB` |
+| `backend / AUTH` | `backend / INIT` + `backend / LOGIC` |
 | `backend / TESTING` | `backend / INIT` + `backend / API` + `backend / LOGIC` |
+| `backend / EVENTS` | `backend / INIT` + `backend / API` |
+| `backend / JOBS` | `backend / INIT` + `backend / DB` |
 | `shared / SECURITY` | — (no hard prerequisites) |
 
 If a required predecessor is missing or `IN PROGRESS`:

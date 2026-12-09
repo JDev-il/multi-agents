@@ -108,7 +108,7 @@ Each framework has a dedicated scaffold instruction file in `.frameworks/client/
 | `UI` | Scaffolds full project structure + client wiring config + internal navigation | - |
 | `LOGIC` | State management, API integration, hooks, route guards | UI done |
 | `FORMS` | Form components, validation, submission | UI done |
-| `TESTING` | Unit and integration tests | UI done |
+| `TESTING` | Unit and integration tests | UI + LOGIC done |
 | `ACCESSIBILITY` | a11y compliance, keyboard navigation | UI done |
 
 ### Backend (separate only)
@@ -118,17 +118,17 @@ Each framework has a dedicated scaffold instruction file in `.frameworks/client/
 | `INIT` | Scaffolds backend structure, wiring config, CONTRACTS.md | - |
 | `API` | REST/GraphQL endpoint implementation | INIT done |
 | `DB` | Database schemas, migrations, queries | INIT done |
-| `LOGIC` | Business logic, services, data processing | API done |
-| `AUTH` | Authentication, authorization, sessions | API done |
-| `TESTING` | API and integration tests | API done |
-| `EVENTS` | Event queues, pub/sub, webhooks | API done |
-| `JOBS` | Background jobs, scheduled tasks | API done |
+| `LOGIC` | Business logic, services, data processing | INIT + DB done |
+| `AUTH` | Authentication, authorization, sessions | INIT + LOGIC done |
+| `TESTING` | API and integration tests | INIT + API + LOGIC done |
+| `EVENTS` | Event queues, pub/sub, webhooks | INIT + API done |
+| `JOBS` | Background jobs, scheduled tasks | INIT + DB done |
 
 ### Shared
 
 | Agent | Default task | Requires |
 |-------|-------------|---------|
-| `CLOUD` | Deployment config, CI/CD, environment wiring | Client + backend done |
+| `CLOUD` | Deployment config, CI/CD, environment wiring | Client UI + LOGIC done, plus backend INIT if separate (see CLOUD gate) |
 | `SECURITY` | Shared auth utilities, encryption, validation | - |
 
 Start with `UI` (client) or `INIT` (backend). The launcher recommends the correct next agent dynamically based on what is already completed.
@@ -224,11 +224,11 @@ Never edit `BUILD_STATE.md` or `TASKS_HISTORY.md` directly. Workflow scripts own
 
 The launcher checks structural rules before any worktree is created:
 
-- **Skeleton guard** - LOGIC/FORMS/TESTING require UI completed first (client), API requires INIT completed first (backend)
+- **Skeleton guard** - every client and backend agent other than UI and INIT needs at least one completed agent in its scope before it can start
 - **Prerequisite check** - surfaces unmet dependencies, lets you proceed or repick
 - **Active agent gate** - if the same agent is already running, offers Resume / Restart / Cancel with cascade warnings
 - **MISSING gate** - if a worktree was deleted without completing, mandatory Recover or Reset decision
-- **CLOUD gate** - CLOUD agent is only selectable when client and/or backend prerequisites are met, shows readiness table
+- **CLOUD gate** - CLOUD agent is only selectable once client UI and LOGIC are completed, plus backend INIT when the backend is separate. With a separate backend and no completed client UI, backend INIT alone is enough. It stays hidden when cloud deployment is marked skipped in the config. Shows readiness table
 
 ---
 
@@ -238,12 +238,12 @@ The launcher checks structural rules before any worktree is created:
 my-project/
 ├── .agents/                        <- agent instruction files (bundled in core/)
 │   ├── client/                     <- UI.md, LOGIC.md, FORMS.md, TESTING.md, ACCESSIBILITY.md
-│   ├── backend/                    <- INIT.md, API.md, DB.md, AUTH.md, LOGIC.md, EVENTS.md, JOBS.md, TESTING.md
+│   ├── backend/                    <- INIT.md, API.md, DB.md, LOGIC.md, AUTH.md, TESTING.md, EVENTS.md, JOBS.md
 │   └── shared/                     <- CLOUD.md, SECURITY.md, CLOUD_TEARDOWN.md
 ├── .frameworks/                    <- framework scaffold instructions (bundled in core/)
 │   ├── client/                     <- nextjs.md, angular.md, vite-react.md, nuxt.md, sveltekit.md, remix.md
-│   └── backend/                    <- express.md, nestjs.md, fastify.md, fastapi.md, django.md
-├── .workflow/                      <- workflow scripts (agent.js, complete.js, guards.js, reset.js, restart.js)
+│   └── backend/                    <- express.md, nestjs.md, fastify.md, fastapi.md, django.md, laravel.md, rails.md
+├── .workflow/                      <- workflow scripts (agent.js, complete.js, guards.js, preflight.js, reset.js, restart.js, run.js, scope-utils.js, sync.js, tasks_history.js, agent-config.js)
 ├── .scaffold/                      <- runtime state (.config.json, .tracking.json, scope-policy.json, .initialized)
 ├── client/                         <- built by client agents
 ├── backend/                        <- built by backend agents (if separate)
@@ -288,7 +288,7 @@ Managed entirely by `agent.js` and `complete.js`. Never edit manually.
 
 ## Limitations
 
-multi-agents-cli is a workflow layer around Claude Code, not a sandbox. Known limits as of v1.2.11:
+multi-agents-cli is a workflow layer around Claude Code, not a sandbox. Known limits as of v1.2.12:
 
 - **Completion-time check.** Scope is validated once, at `npm run complete`, against the committed diff (`git diff --name-only main...HEAD`). It does not stop an agent from writing outside its scope while it works.
 - **Staged files are not re-validated.** Files staged by the auto-commit at completion are not re-checked against the blocked list. This only matters where allowed and blocked patterns overlap in the shipped policy.
@@ -296,13 +296,18 @@ multi-agents-cli is a workflow layer around Claude Code, not a sandbox. Known li
 - **Shared Orchestration is untested.** This trajectory has not been tested end-to-end. Treat it as experimental.
 - **Updates reach existing projects only through `npm run agent`.** When the installed multi-agents-cli (found in the project's `node_modules`, or in the global install via `npm root -g`) is newer than the version stamped in `.workflow/.version`, the launcher copies the new workflow scripts over `.workflow/` before it starts. It never downgrades. The updater copies workflow scripts only: agent instruction files, framework guides and `CLAUDE.md` files generated at init are not refreshed. `sync` can detect a stale `.workflow/` directory but does not update it.
 
-## What's new in v1.2.11
+## What's new in v1.2.12
 
-**Backend-first projects**
+**Documentation corrections (no workflow code changed)**
+- The agent prerequisite tables in this README and in the `CLAUDE.md` generated at init now match what the launcher enforces. Backend LOGIC, AUTH, TESTING, EVENTS and JOBS and client TESTING listed wrong or incomplete prerequisites.
+- The Guard System and Architecture sections were corrected the same way.
+- The corrected `CLAUDE.md` reaches new projects only. Existing projects keep their generated `CLAUDE.md` and are not migrated.
+
+**Also in v1.2.11: backend-first projects**
 - `multi-agents init` now stores the chosen block order (`blockOrder`) in `.scaffold/.config.json`. In a project set up backend first, the Backend scope no longer warns about a missing client scope or CONTRACTS.md. Projects scaffolded before this version have no `blockOrder` and keep the previous client-first behavior.
 - The backend agent order follows prerequisites in the agent menu, in restart and in the next-agent hint printed by `npm run complete`: INIT, API, DB, LOGIC, AUTH, TESTING, EVENTS, JOBS.
 
-**Launcher fixes**
+**Also in v1.2.11: launcher fixes**
 - Choosing "Go back" at a prerequisite prompt in a pre-scoped run (`restart` or `complete` launching an agent) exits instead of showing the same prompt again. Interactive runs still return to the scope menu.
 - The agent lists printed in the init summary are built from the roster instead of being hard-coded.
 
