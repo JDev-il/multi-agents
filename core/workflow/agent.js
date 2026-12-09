@@ -788,6 +788,8 @@ const main = async () => {
   // ── Select scope ─────────────────────────────────────────────────────────────
 
   const scopeOptions = buildScopeOptions();
+  // Pre-scoped run (restart.js / complete.js): there is no scope menu to go back to.
+  const scopePreselected = Boolean(argScope && scopeOptions.find(s => s.name === argScope));
 
   let selectedScope;
   if (argScope && scopeOptions.find(s => s.name === argScope)) {
@@ -856,7 +858,10 @@ const main = async () => {
         { label: `${yellow('←')} Go back — keep current setup ${dim('← recommended')}` },
       ], rl);
 
-      if (archIdx === 1) continue flowLoop;
+      if (archIdx === 1) {
+        if (scopePreselected) { rl.close(); return; }
+        continue flowLoop;
+      }
 
       // Update config to separate if was integrated
       if (isIntegrated) {
@@ -900,7 +905,10 @@ const main = async () => {
         { label: `${green('→')} Proceed anyway` },
         { label: `${yellow('←')} Go back - pick a different scope` },
       ], rl);
-      if (proceedIdx === 1) continue flowLoop;
+      if (proceedIdx === 1) {
+        if (scopePreselected) { rl.close(); return; }
+        continue flowLoop;
+      }
     }
   }
 
@@ -936,7 +944,10 @@ const main = async () => {
         { label: `${green('→')} Proceed anyway` },
         { label: `${yellow('←')} Go back — pick a different scope  ${dim('← recommended')}` },
       ], rl);
-      if (proceedIdx === 1) continue flowLoop;
+      if (proceedIdx === 1) {
+        if (scopePreselected) { rl.close(); return; }
+        continue flowLoop;
+      }
     }
   }
 
