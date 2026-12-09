@@ -299,7 +299,7 @@ multi-agents-cli is a workflow layer around Claude Code, not a sandbox. Known li
 ## What's new in v1.2.11
 
 **Backend-first projects**
-- `multi-agents init` now stores the chosen block order (`blockOrder`) in `.scaffold/.config.json`. In a project set up backend first or backend only, the Backend scope no longer warns about a missing client scope or CONTRACTS.md. Projects scaffolded before this version have no `blockOrder` and keep the previous client-first behavior.
+- `multi-agents init` now stores the chosen block order (`blockOrder`) in `.scaffold/.config.json`. In a project set up backend first, the Backend scope no longer warns about a missing client scope or CONTRACTS.md. Projects scaffolded before this version have no `blockOrder` and keep the previous client-first behavior.
 - The backend agent order follows prerequisites in the agent menu, in restart and in the next-agent hint printed by `npm run complete`: INIT, API, DB, LOGIC, AUTH, TESTING, EVENTS, JOBS.
 
 **Launcher fixes**
