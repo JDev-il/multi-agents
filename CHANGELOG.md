@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.11
+- fix: the Backend scope prerequisites prompt assumed the client had been built first. In a project set up backend first or backend only, it still listed "Client scope" and "CONTRACTS.md" as unmet, even though in that order the client is built later. init now stores `blockOrder` in `.scaffold/.config.json`. When the stored order starts with backend or has no client block, the gate skips the client checks. Projects scaffolded before this version have no `blockOrder` and keep the previous client-first behavior.
+- fix: the backend agent order is now by prerequisites (INIT, API, DB, LOGIC, AUTH, TESTING, EVENTS, JOBS) in the agent menu, restart and the next-agent hint printed by `npm run complete`, so the hint matches the menu.
+- fix: choosing "Go back" at the architecture, backend prerequisites or shared prerequisites prompt in a pre-scoped run (`restart` or `complete` launching the agent with `--scope`) re-rendered the same prompt, because there is no scope menu to return to. It now exits. Interactive runs still return to the scope menu.
+- fix: the agent lists printed in the init summary were hard-coded and had drifted from the roster. They are now built from the roster.
+
 ## 1.2.10
 - fix: UI verification could pass for an app with no working navigation. The check "every defined route resolves" holds vacuously when zero routes are defined, so a generated app with no router and a prop-driven sidebar passed. UI now owns internal navigation (router setup, route table, nav items, pages), and its verification requires every delivered page to be reachable by following the app's own navigation from the entry page.
 - chore: retired the client ROUTING agent. Guard implementation and navigation that leaves the client now belong to LOGIC, and UI marks guard points with `TODO(LOGIC)` in plain code files only. ROUTING is removed from the roster, agent menu, project status, BUILD_STATE.md and tracking. Existing projects keep their generated templates and are not migrated; a leftover ROUTING tracking slot has no effect.
