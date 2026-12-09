@@ -117,12 +117,12 @@ Each framework has a dedicated scaffold instruction file in `.frameworks/client/
 |-------|-------------|---------|
 | `INIT` | Scaffolds backend structure, wiring config, CONTRACTS.md | - |
 | `API` | REST/GraphQL endpoint implementation | INIT done |
+| `DB` | Database schemas, migrations, queries | INIT done |
 | `LOGIC` | Business logic, services, data processing | API done |
 | `AUTH` | Authentication, authorization, sessions | API done |
-| `DB` | Database schemas, migrations, queries | INIT done |
+| `TESTING` | API and integration tests | API done |
 | `EVENTS` | Event queues, pub/sub, webhooks | API done |
 | `JOBS` | Background jobs, scheduled tasks | API done |
-| `TESTING` | API and integration tests | API done |
 
 ### Shared
 
@@ -288,24 +288,27 @@ Managed entirely by `agent.js` and `complete.js`. Never edit manually.
 
 ## Limitations
 
-multi-agents-cli is a workflow layer around Claude Code, not a sandbox. Known limits as of v1.2.9:
+multi-agents-cli is a workflow layer around Claude Code, not a sandbox. Known limits as of v1.2.11:
 
 - **Completion-time check.** Scope is validated once, at `npm run complete`, against the committed diff (`git diff --name-only main...HEAD`). It does not stop an agent from writing outside its scope while it works.
 - **Staged files are not re-validated.** Files staged by the auto-commit at completion are not re-checked against the blocked list. This only matters where allowed and blocked patterns overlap in the shipped policy.
 - **No concurrent-write protection.** Tracking and state files are written with plain `fs.writeFileSync` and no locking. Two commands running at the same moment can overwrite each other, and the last write wins.
 - **Shared Orchestration is untested.** This trajectory has not been tested end-to-end. Treat it as experimental.
-- **No update path for scaffolded projects.** `sync` can detect a stale `.workflow/` directory but does not update it. Fixes to workflow scripts do not reach projects that were already scaffolded.
+- **Updates reach existing projects only through `npm run agent`.** When the installed multi-agents-cli (found in the project's `node_modules`, or in the global install via `npm root -g`) is newer than the version stamped in `.workflow/.version`, the launcher copies the new workflow scripts over `.workflow/` before it starts. It never downgrades. The updater copies workflow scripts only: agent instruction files, framework guides and `CLAUDE.md` files generated at init are not refreshed. `sync` can detect a stale `.workflow/` directory but does not update it.
 
-## What's new in v1.2.9
+## What's new in v1.2.11
 
-**Scope validation fix**
-- Fixed a path boundary bug in directory patterns. From v1.0.54 through v1.2.8, `client/**` also matched sibling paths that share the prefix (for example `clientele/secret.ts` or `clientCONTRACTS.md`), and `backend/**` matched `backend-old/x.ts`, so those files could pass scope validation and merge. Directory patterns now require the path separator.
-- The same fix applies to preflight in-scope file detection, which uses the same matcher
+**Backend-first projects**
+- `multi-agents init` now stores the chosen block order (`blockOrder`) in `.scaffold/.config.json`. In a project set up backend first or backend only, the Backend scope no longer warns about a missing client scope or CONTRACTS.md. Projects scaffolded before this version have no `blockOrder` and keep the previous client-first behavior.
+- The backend agent order follows prerequisites in the agent menu, in restart and in the next-agent hint printed by `npm run complete`: INIT, API, DB, LOGIC, AUTH, TESTING, EVENTS, JOBS.
 
-**Tests and release gate**
-- Added a test suite (`npm test`, built-in `node:test`, no new dependencies) covering glob matching, violation detection, scope resolution, and preflight decision paths
-- `npm publish` now runs the tests first and aborts on failure (`prepublishOnly`)
-- GitHub Actions runs the suite on Node 18 and 20 for pushes to main and pull requests
+**Launcher fixes**
+- Choosing "Go back" at a prerequisite prompt in a pre-scoped run (`restart` or `complete` launching an agent) exits instead of showing the same prompt again. Interactive runs still return to the scope menu.
+- The agent lists printed in the init summary are built from the roster instead of being hard-coded.
 
-**Internal**
-- preflight `assess()` accepts optional git and filesystem functions for testing; defaults are unchanged
+**Also in v1.2.10**
+- UI owns internal navigation (router setup, route table, nav items, pages). Its verification requires every delivered page to be reachable through the app's own navigation from the entry page; before, the check passed when no routes were defined.
+- The client ROUTING agent is retired. Route guards and navigation that leaves the client belong to LOGIC, and UI marks guard points with `TODO(LOGIC)`. Existing projects keep their generated templates and are not migrated.
+- Routing sections were added to the Vite + React and Nuxt framework guides.
+
+Full release notes are in `CHANGELOG.md` in the repository.
